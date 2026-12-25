@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Team - Study Hub</title>
+<style>
+:root{--gold:#e8be46;--card:rgba(28,24,36,.82)}
+*{box-sizing:border-box;margin:0}
+body{font-family:Segoe UI,Tahoma,sans-serif;color:#fff;min-height:100vh;background:linear-gradient(-45deg,#08070c,#1c1430,#2a1f08,#08131f);background-size:400% 400%;animation:bg 18s ease infinite}
+@keyframes bg{50%{background-position:100% 100%}}
+.spark{position:fixed;bottom:-10px;width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold);animation:up linear infinite;pointer-events:none}
+@keyframes up{to{transform:translateY(-110vh);opacity:0}}
+header{text-align:center;padding:40px 16px}
+header img{width:min(320px,75vw);border-radius:50%;box-shadow:0 0 60px #e8be4688;animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px)}}
+h1{font-size:clamp(32px,7vw,60px);color:var(--gold);margin-top:20px}
+h2{color:var(--gold);text-align:center;margin:40px 0 16px}
+main{max-width:1100px;margin:auto;padding:0 16px 60px}
+input{width:100%;padding:14px 20px;border-radius:30px;border:1px solid var(--gold);background:var(--card);color:#fff;font-size:17px}
+.chips,.grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:16px}
+button{padding:10px 20px;border-radius:30px;border:1px solid var(--gold);background:var(--card);color:#fff;cursor:pointer;transition:.25s}
+button:hover,button.on{background:var(--gold);color:#111;transform:translateY(-3px)}
+.card{width:240px;background:var(--card);border:1px solid #e8be4655;border-radius:18px;padding:18px;text-align:center;text-decoration:none;color:#fff;transition:.25s;animation:in .5s both;overflow-wrap:anywhere}
+@keyframes in{from{opacity:0;transform:translateY(20px)}}
+.card:hover{transform:translateY(-6px) scale(1.03);border-color:var(--gold);box-shadow:0 8px 30px #e8be4644}
+.card b{display:block;font-size:30px}.card small{color:var(--gold)}
+.face{width:90px;height:90px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 8px}
+.thumb{width:100%;height:260px;object-fit:cover;object-position:top;border-radius:10px;background:#fff;display:block;margin-bottom:8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><img src="logo.jpg" alt="Family Team"><h1>Family Team Study Hub</h1><p>نشر المعرفة بين الجميع</p></header>
+<main>
+<input id="q" placeholder="ابحث عن درس...">
+<div class="chips" id="subjects"></div>
+<div class="grid" id="files"></div>
+<h2>Our Team</h2>
+<div class="grid" id="team" dir="ltr"></div>
+</main>
+<script src="team.js"></script>
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id), files = window.FILES || [];
+const inside = (f, s) => s === "Books" ? f.book : !f.book && f.subject === s;
+let subject = "";
+function card(tag, icon, title, sub) {
+  const el = document.createElement(tag); el.className = "card";
+  for (const [t, v] of [["b", icon], ["div", title], ["small", sub]]) {
+    const c = document.createElement(t); c.textContent = v; el.append(c);
+  }
+  return el;
+}
+function show() {
+  const q = $("q").value.toLowerCase();
+  const list = subject || q ? files.filter(f => (!subject || inside(f, subject)) && f.name.toLowerCase().includes(q)) : [];
+  $("files").replaceChildren(...list.map(f => {
+    const a = card("a", f.type === "Video" ? "🎬" : "📘", f.name, f.subject + " · " + f.type);
+    a.href = f.path.split("/").map(encodeURIComponent).join("/"); a.target = "_blank";
+    if (f.thumb) { const t = new Image(); t.loading = "lazy"; t.className = "thumb"; t.src = f.thumb; a.querySelector("b").replaceWith(t); }
+    const d = document.createElement("button"); d.className = "dl"; d.textContent = "\u2B07 Download"; d.onclick = e => { e.preventDefault(); const x = document.createElement("a"); x.href = a.href; x.download = ""; x.click(); };
+    a.append(d);
+    return a;
+  }));
+  if ((subject || q) && !list.length) $("files").textContent = "No results";
+}
+for (const s of ["Math", "Physics-Chemistry", "SVT", "English", "Philosophy", "French", "Books", "Other"]) {
+  const b = document.createElement("button");
+  b.textContent = s + " (" + files.filter(f => inside(f, s)).length + ")";
+  b.className = s === subject ? "on" : "";
+  b.onclick = () => { subject = subject === s ? "" : s; document.querySelectorAll("#subjects button").forEach(x => x.classList.toggle("on", x === b && subject !== "")); show(); };
+  $("subjects").append(b);
+}
+$("q").oninput = show;
+for (const [icon, name, role] of [["👑", "Shadow", "Owner · Leadership"], ["💻", "Kaido", "Co-Owner · Developer"],
+  ["💻", "Boum Bachir", "Co-Owner · Developer"], ["💻", "Nizar", "Co-Owner · Developer"], ["💻", "AstaBrain", "Co-Owner · Developer"]])
+  { const c = card("div", icon, name, role), img = new Image(); img.className = "face";
+    img.onload = () => c.querySelector("b").replaceWith(img); img.src = "team/" + encodeURIComponent(name) + ".jpg";
+    const d = (window.DISCORD || {})[name];
+    if (d) { c.querySelector("small").textContent = role + " · @" + d.user; c.style.cursor = "pointer";
+      c.onclick = () => open("https://discord.com/users/" + d.id); }
+    $("team").append(c); }
+for (let i = 0; i < 35; i++) {
+  const s = document.createElement("i"); s.className = "spark";
+  s.style.cssText = `left:${Math.random() * 100}%;animation-duration:${7 + Math.random() * 10}s;animation-delay:-${Math.random() * 15}s`;
+  document.body.append(s);
+}
+show();
+</script>
+</body>
+</html>
