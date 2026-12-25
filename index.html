@@ -59,8 +59,6 @@ function show() {
     const a = card("a", f.type === "Video" ? "🎬" : "📘", f.name, f.subject + " · " + f.type);
     a.href = f.path.split("/").map(encodeURIComponent).join("/"); a.target = "_blank";
     if (f.thumb) { const t = new Image(); t.loading = "lazy"; t.className = "thumb"; t.src = f.thumb; a.querySelector("b").replaceWith(t); }
-    const d = document.createElement("button"); d.className = "dl"; d.textContent = "\u2B07 Download"; d.onclick = e => { e.preventDefault(); const x = document.createElement("a"); x.href = a.href; x.download = ""; x.click(); };
-    a.append(d);
     return a;
   }));
   if ((subject || q) && !list.length) $("files").textContent = "No results";
@@ -88,5 +86,6 @@ for (let i = 0; i < 35; i++) {
 }
 show();
 </script>
+<script src="viewer.js"></script>
 </body>
 </html>
