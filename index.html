@@ -76,7 +76,7 @@ for (const s of ["Math", "Physics-Chemistry", "SVT", "English", "Philosophy", "F
 }
 $("q").oninput = show;
 for (const [icon, name, role] of [["👑", "Shadow", "Owner · Leadership"], ["💻", "Kaido", "Co-Owner · Developer"],
-  ["💻", "Boum Bachir", "Co-Owner · Developer"], ["💻", "Nizar", "Co-Owner · Developer"], ["💻", "AstaBrain", "Co-Owner · Developer"]])
+  ["💻", "Boum Bachir", "Co-Owner · Developer"], ["💻", "Nizar", "Co-Owner · Developer"], ["💻", "AstaBrain", "Co-Owner · Developer"], ["💻", "ARAW", "Co-Owner · Developer"]])
   { const c = card("div", icon, name, role), img = new Image(); img.className = "face";
     img.onload = () => c.querySelector("b").replaceWith(img); img.src = "team/" + encodeURIComponent(name) + ".jpg";
     const d = (window.DISCORD || {})[name];
